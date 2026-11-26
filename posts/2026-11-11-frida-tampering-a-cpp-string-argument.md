@@ -284,3 +284,7 @@ Re-run. Now you get `SKIP: payload 28 > capacity 15`, and the target keeps print
 - To edit a `std::string` you must know its memory layout. libstdc++ puts the data pointer first; MSVC uses a union and decides inline-vs-heap by capacity. Learn the three fields: data, size, capacity.
 - Rewrite in place and stay within capacity. Never swap the data pointer to your own buffer — the destructor will try to free it.
 - The practice target above is a safe way to get all of this working before you point Frida at anything that matters.
+
+---
+
+*Companion runbook: this post is the genericized technique. The exact, box-specific repro I ran — real client host, the full command sequence, and the server-side log checks that tell "escaped" from "rejected" — lives in a private runbook (access-restricted): <https://claude.ai/artifact/2cm226F3qAanRRJP3TA8dS>*
