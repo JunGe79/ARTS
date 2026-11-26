@@ -287,4 +287,4 @@ Re-run. Now you get `SKIP: payload 28 > capacity 15`, and the target keeps print
 
 ---
 
-*Companion runbook: this post is the genericized technique. The exact, box-specific repro I ran — real client host, the full command sequence, and the server-side log checks that tell "escaped" from "rejected" — lives in a private runbook (access-restricted): <https://claude.ai/artifact/2cm226F3qAanRRJP3TA8dS>*
+*Companion runbook: this post is the genericized technique. The exact, box-specific repro I ran — real client host, the full command sequence, and the server-side log checks that tell "escaped" from "rejected" — lives in a private repo (access-restricted): [JunGe79/arts-private](https://github.com/JunGe79/arts-private/blob/main/posts/2026-11-11-frida-cvlt20-sendlog-runbook.md)*
