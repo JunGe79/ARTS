@@ -80,6 +80,43 @@ if (PAYLOAD.length <= cap) {
 
 That's it. When the function reads `fileName.c_str()` and `fileName.length()`, it gets your payload.
 
+## Picking and attaching to the real target process
+
+On the toy program below you attach by name (`frida -n target`). Against a real app it is rarely that simple — two things trip people up.
+
+**The code you want often lives in a resident library, not a standalone exe.** The function you hook may be exported by a DLL that is loaded *inside* a long-running service process, not a separate executable you can name. Guessing an exe name (`something-client.exe`) and finding it isn't installed is the classic dead end. Instead, find which running process has the module loaded, and attach to *that*:
+
+```js
+// throwaway script; or Get-Process -Module <name> on Windows
+Process.enumerateModules().forEach(m => console.log(m.name));
+```
+
+Attaching to a privileged / SYSTEM service process usually just works when your shell is already elevated — Frida requests debug privilege itself, so you don't need a separate "run as admin" step for the attach.
+
+**Attach by pid from Python, not only the CLI.** The `-n <name>` form picks the first match; to target one specific instance use the API:
+
+```python
+import frida
+dev = frida.get_local_device()
+session = dev.attach(pid)                      # the pid that has the module loaded
+session.create_script(open("hook.js").read()).load()
+```
+
+**Catching a short-lived child process.** If the thing you want to hook is a *worker* the service spawns per job, it may start and exit before you can attach by hand. Frida's spawn-gating (`enable_spawn_gating`) only follows children Frida itself spawned — not ones an existing service launches — and it isn't available on every OS (`NotSupportedError` on Windows). The portable trick is to **poll**: enumerate processes every ~80 ms and attach to each new pid whose name matches.
+
+```python
+import time
+seen = set()
+while True:
+    for p in dev.enumerate_processes():
+        if p.name == "worker.exe" and p.pid not in seen:
+            seen.add(p.pid)
+            dev.attach(p.pid).create_script(SRC).load()
+    time.sleep(0.08)
+```
+
+That installs the hook in the first milliseconds of the worker's life, before it does the work you care about.
+
 ## Practice experiment (about five minutes)
 
 You don't need a server or a special target. Here is a self-contained program that calls a function with a `std::string` in a loop. You'll hook it and watch the printed value change — proof that the argument was rewritten in memory.
